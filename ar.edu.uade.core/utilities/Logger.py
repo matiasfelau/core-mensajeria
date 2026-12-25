@@ -23,7 +23,7 @@ def initialize_logging_for_messaging_errors(path='/core_data/logs'):
         handler = TimedRotatingFileHandler(path + f'/{local_time.date()}.log', when='midnight', interval=1)
 
         #Define el tipo de logs que manejará este handler
-        handler.setLevel(logging.ERROR)
+        handler.setLevel(logging.WARNING)
 
         #Define el formato en el que se harán los logs
         formatter = logging.Formatter('%(asctime)s;%(message)s')
