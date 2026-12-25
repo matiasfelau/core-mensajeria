@@ -175,7 +175,7 @@ def consume_messages_from_publisher_trapping_queue(app, channel, module):
                 get_death_reason(headers),
                 message['origin'],
                 message['destination'],
-                message['case']
+                get_use_case(message)
             )
             edited_headers = add_death_count(headers)
             kill_message(channel, module, body, edited_headers)
@@ -207,6 +207,16 @@ def get_death_reason(headers):
     except Exception as e:
         print(f'\nError in utilities.logger.get_death_reason(): \n{str(e)}')
         return None
+
+
+def get_use_case(message):
+    """
+    Obtiene el caso de uso de un mensaje. Los paquetes sender (Java, y Python desde la 1.4.6) lo envían como 'useCase'; las
+    versiones anteriores de Python, como 'case'.
+    :param message: Requiere el mensaje ya convertido a un diccionario.
+    :return: Devuelve el caso de uso o None si el mensaje no lo informa.
+    """
+    return message.get('useCase', message.get('case'))
 
 
 def add_death_count(headers):

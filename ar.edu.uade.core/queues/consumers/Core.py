@@ -1,7 +1,7 @@
 import json
 
 from brokers.RabbitMQ import start_rabbitmq_connection, end_rabbitmq_connection
-from queues.Publisher import check_valid_publisher, publish_message
+from queues.Publisher import check_valid_publisher, get_use_case, publish_message
 from utilities import storage
 from utilities.authenticator import Authenticator
 
@@ -38,7 +38,7 @@ def consume_messages_from_core_queue(channel):
         try:
             payload = json.loads(body.decode('utf-8'))
             if check_valid_message(payload):
-                if payload.get('case') not in ('login', 'register'):
+                if get_use_case(payload) not in ('login', 'register'):
                     authenticator_connection, authenticator_channel = start_rabbitmq_connection(
                         storage.rabbitmq_user_username,
                         storage.rabbitmq_user_password,
@@ -121,7 +121,7 @@ def check_valid_message(message):
         checkouts = [
             check_valid_publisher(message.get('origin').lower()),
             check_valid_publisher(message.get('destination').lower()),
-            message.get('case') != '',
+            get_use_case(message) != '',
             message.get('payload') != '',
             message.get('status') != '',
             message.get('type') != '',
